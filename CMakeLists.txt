@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.14)
+project(TransportCatalogue
+  VERSION 1.0.0
+  DESCRIPTION ""
+  LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20
+    CMAKE_CXX_EXTENSIONS OFF
+    CMAKE_CXX_STANDARD_REQURED ON
+    CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# set(CMAKE_BINARY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/build)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror -ansi -pedantic")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -D_GLIBCXX_DEBUG")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=undefined")
+# set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -D_GLIBCXX_USE_CXX11_ABI=0")
+enable_testing()
+add_subdirectory(src bin)
+# add_subdirectory(test)
