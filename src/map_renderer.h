@@ -1,84 +1,79 @@
 #pragma once
 #include "svg.h"
-#include "json.h"
 #include "geo.h"
-#include <algorithm>
 
+#include <algorithm>
+#include <utility>
+
+/*
+ * В этом файле вы можете разместить код, отвечающий за визуализацию карты маршрутов в формате SVG.
+ * Визуализация маршртутов вам понадобится во второй части итогового проекта.
+ * Пока можете оставить файл пустым.
+ */
 
 namespace catalogue::renderer {
-            using Color = svg::Color;
-        using Point = svg::Point;
-        using Rgba = svg::Rgba;
-        using Rgb = svg::Rgb;
 
-	namespace detail {
+// TO-DO denken sollten
+using Color = svg::Color;
+using Point = svg::Point;
+using Rgba = svg::Rgba;
+using Rgb = svg::Rgb;
 
-
-		struct Settings {
-            Settings() = default;
-
-            //ширина и высота изображения в пикселях.Вещественное число в диапазоне от 0 до 100000.
-            double width{};
-            double height{};
-
-            //радиус окружностей, которыми обозначаются остановки. Вещественное число в диапазоне от 0 до 100000.
-            double stop_radius{};
-            
-            //отступ краёв карты от границ SVG-документа.
-            double padding{};
-
-            //толщина линий, которыми рисуются автобусные маршруты. Вещественное число в диапазоне от 0 до 100000.
-            double line_width{};
-
-            ///смещение названия остановки относительно её координат на карте. 
-            //Массив из двух элементов типа double. Задаёт значения свойств dx и dy SVG-элемента <text>. Числа в диапазоне от –100000 до 100000.
-            Point stop_label_offset;
-
-            
-            //размер текста, которым отображаются названия остановок. Целое число в диапазоне от 0 до 100000.
-            int stop_label_font_size{};
-
-            //размер текста, которым написаны названия автобусных маршрутов.Целое число в диапазоне от 0 до 100000.
-            int bus_label_font_size{};
-            
-            //толщина подложки под названиями остановок и маршрутов. Задаёт значение атрибута stroke-width элемента <text>. Вещественное число в диапазоне от 0 до 100000.
-            double underlayer_width{};
-
-            //смещение надписи с названием маршрута относительно координат конечной остановки на карте. 
-            // Массив из двух элементов типа double. Задаёт значения свойств dx и dy SVG-элемента <text>. 
-            // Элементы массива — числа в диапазоне от –100000 до 100000.
-            Point bus_label_offset;
-            
-            
-            Color underlayer_color;
-
-            //цветовая палитра. Непустой массив.
-            std::vector<Color> color_palette;
-		};
-
-
-	}//namespace detail
-
-    Color ParseColor(json::Node const& node);
+struct Settings {
+    Settings() = default;
+    Settings(double width, double height, double padding, double line_width,
+        double stop_radius, int bus_label_font_size,
+        Point bus_label_offset, int stop_label_font_size,
+        Point stop_label_offset, Color underlayer_color,
+        double underlayer_width, std::vector<Color> const& color_palette)
+        : width(width),
+          height(height),
+          padding(padding),
+          line_width(line_width),
+          stop_radius(stop_radius),
+          bus_label_font_size(bus_label_font_size),
+          bus_label_offset(bus_label_offset),
+          stop_label_font_size(stop_label_font_size),
+          stop_label_offset(stop_label_offset),
+          underlayer_color(std::move(underlayer_color)),
+          underlayer_width(underlayer_width),
+          color_palette(color_palette) {}
+    double width{};
+    double height{};
+    double padding{};
+    double line_width{};
+    double stop_radius{};
+    int bus_label_font_size{};
+    Point bus_label_offset;
+    int stop_label_font_size{};
+    Point stop_label_offset;
+    Color underlayer_color;
+    double underlayer_width{};
+    std::vector<Color> color_palette;
+};
 
 class MapRenderer {
-public:
-
+  public:
     MapRenderer() = default;
-   
-    detail::Settings GetSettings() const {
+    explicit MapRenderer(Settings settings)
+        : settings_(std::move(settings)) {}
+
+    // TO-DO denken sollten
+    void SetSettings(const Settings& settings) {
+        settings_ = settings;
+    }
+    void SetSettings(Settings&& settings) {
+        settings_ = std::move(settings);
+    }
+
+    Settings const& GetSettings() const {
         return settings_;
     }
 
-    void SetSettings(const detail::Settings& settings){
-        settings_ = settings ;
-    }
-
-private:
-    detail::Settings settings_;
+  private:
+    Settings settings_;
 };
 
-inline const double EPSILON = 1e-6;
 bool IsZero(double value);
 
 class SphereProjector {
@@ -86,7 +81,7 @@ public:
     // points_begin и points_end задают начало и конец интервала элементов geo::Coordinates
     template <typename PointInputIt>
     SphereProjector(PointInputIt points_begin, PointInputIt points_end,
-        double max_width, double max_height, double padding)
+                    double max_width, double max_height, double padding)
         : padding_(padding) //
     {
         // Если точки поверхности сферы не заданы, вычислять нечего
@@ -124,19 +119,17 @@ public:
             // Коэффициенты масштабирования по ширине и высоте ненулевые,
             // берём минимальный из них
             zoom_coeff_ = std::min(*width_zoom, *height_zoom);
-        }
-        else if (width_zoom) {
+        } else if (width_zoom) {
             // Коэффициент масштабирования по ширине ненулевой, используем его
             zoom_coeff_ = *width_zoom;
-        }
-        else if (height_zoom) {
+        } else if (height_zoom) {
             // Коэффициент масштабирования по высоте ненулевой, используем его
             zoom_coeff_ = *height_zoom;
         }
     }
 
     // Проецирует широту и долготу в координаты внутри SVG-изображения
-    svg::Point operator()(geo::Coordinates coords) const {
+    svg::Point operator()(catalogue::geo::Coordinates coords) const {
         return {
             (coords.lng - min_lon_) * zoom_coeff_ + padding_,
             (max_lat_ - coords.lat) * zoom_coeff_ + padding_
@@ -148,5 +141,7 @@ private:
     double min_lon_ = 0;
     double max_lat_ = 0;
     double zoom_coeff_ = 0;
-}; 
-}// namespace Transport::renderer
+};
+
+
+} // namespace catalogue::renderer

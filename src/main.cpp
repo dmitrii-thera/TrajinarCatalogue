@@ -3,8 +3,6 @@
 #include "request_handler.h"
 #include "svg.h"
 
-#include <sstream>
-
 using namespace std;
 
 int main() {
@@ -16,7 +14,8 @@ int main() {
         catalogue::input::JsonReader reader;
         reader.ParseCommands(cin);
         reader.ApplyCommands(catalogue, renderer);
-        request_handler.RenderMap().Render(std::cout);
+        request_handler.RenderMap().Render(cout);
     }
+    std::cerr << "done"s << std::endl;
 }
 

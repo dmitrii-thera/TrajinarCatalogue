@@ -35,6 +35,7 @@ class TransportCatalogue {
     void SetDistance(const Stop*, const Stop*, int distance);
     int GetDistance(const Stop*, const Stop*) const;
     std::deque<Bus> const& GetRoutes() const;
+    std::deque<Stop> const& GetStop() const;
 
   private:
     std::deque<Stop> stops_;

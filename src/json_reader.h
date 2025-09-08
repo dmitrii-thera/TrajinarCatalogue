@@ -1,55 +1,48 @@
 #pragma once
-#include "transport_catalogue.h"
-#include "map_renderer.h"
 #include "json.h"
-#include "string"
-#include "unordered_map"
-#include "vector"
+#include "map_renderer.h"
+#include "transport_catalogue.h"
 
+/*
+ * Здесь можно разместить код наполнения транспортного справочника данными из JSON,
+ * а также код обработки запросов к базе и формирование массива ответов в формате JSON
+ */
 
 namespace catalogue::input {
+namespace detail {
+    struct StopDescriptor { 
+        std::string name;
+        geo::Coordinates coord;
+        std::unordered_map<std::string, int> road_distances;
+    };
+    struct BusDescriptor {
+        std::string name;
+        std::vector<std::string> stops;
+        bool is_roundtrip;
+    };
+    struct StatDescriptor {
+        int id;
+        std::string type;
+        std::string name;
+    };
+}  // namespace detail
 
-	namespace detail {
-		struct StopDescription {
-			std::string name;
-			geo::Coordinates coord;
-			std::unordered_map<std::string, int> road_distances;
-		};
-		struct BusDescription {
-			std::string name;
-			std::vector<std::string> stops;
-			bool is_roundtrip;
-		};
-		struct StatDescription {
-			int id;
-			std::string type;
-			std::string name;
-		};
+class JsonReader {
+public:
 
-		json::Node GetStopStat(const TransportCatalogue& catalogue, const detail::StatDescription& desc);
-		json::Node GetBusStat(const TransportCatalogue& catalogue, const detail::StatDescription& desc);
+    void ParseCommands(std::istream& input);
+    void ApplyCommands(TransportCatalogue&, renderer::MapRenderer&) const;
 
-	}  // namespace detail
+private:
+    std::vector<detail::BusDescriptor> bus_requests_;
+    std::vector<detail::StopDescriptor> stop_requests_;
+    std::vector<detail::StatDescriptor> stat_requests_;
+    catalogue::renderer::Settings render_settings_;
 
-	class JsonReader {
-	public:
-		void ParseCommands(std::istream& input);
-		void ApplyCommands(TransportCatalogue& catalogue, renderer::MapRenderer&) const;
+    void ParseBaseRequests(json::Array const&);
+    void ParseStatRequests(json::Array const&);
+    void ParseRenderSettings(json::Dict const&);
+    void ApplyStatRequests(TransportCatalogue&) const;
+};
 
-	private:
-		
-		void ParseBaseRequests(json::Array const& base_requests);
-		void ParseStatRequests(json::Array const& stat_requests);
-
-		void ApplyStatRequests(TransportCatalogue& catalogue) const;
-		void ParseRenderSettings(json::Dict const& render_settings);
-		catalogue::renderer::detail::Settings render_settings_;
-
-		std::vector<detail::BusDescription> bus_requests_{};
-		std::vector<detail::StopDescription> stop_requests_{};
-		std::vector<detail::StatDescription> stat_requests_{};
-
-
-	};
-
-}  // namespace Transport::input
+} // namespace catalogue::input

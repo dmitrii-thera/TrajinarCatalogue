@@ -21,7 +21,6 @@ namespace catalogue::domain {
 struct Stop {
     std::string name;
     geo::Coordinates coord;
-    
 };
 
 struct Bus {

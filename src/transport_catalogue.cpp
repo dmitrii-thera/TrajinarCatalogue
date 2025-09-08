@@ -44,12 +44,25 @@ TransportCatalogue::GetBusInfo(std::string_view name) const {
     if (!bus) {
         return {};
     }
-    size_t stops = bus->route.size();
+
+    /* count unique stops */
     std::unordered_set<const Stop*> us(bus->route.begin(), bus->route.end());
     auto stops_unique = us.size();
+
+    /* form route */
+    std::vector<Stop const*> route;
+    route.insert(route.begin(), bus->route.begin(), bus->route.end());
+    if (!bus->is_roundtrip) {
+        route.insert(route.end(), std::next(bus->route.rbegin()), bus->route.rend());
+    }
+
+    /* count stops */
+    size_t stops = route.size(); // bus->route.size()
+
     double route_length{};
     double geo_length{};
-    for (auto it{bus->route.begin()}; it != prev(bus->route.end()); ++it) {
+    // for (auto it{bus->route.begin()}; it != prev(bus->route.end()); ++it) {
+    for (auto it{route.begin()}; it != prev(route.end()); ++it) {
         auto from = (*it)->coord;
         auto to = (*next(it))->coord;
         geo_length += geo::ComputeDistance(from, to);
@@ -88,6 +101,9 @@ int TransportCatalogue::GetDistance(const Stop* lhs, const Stop* rhs) const {
 
 std::deque<Bus> const& TransportCatalogue::GetRoutes() const {
     return routes_;
+}
+std::deque<Stop> const& TransportCatalogue::GetStop() const {
+    return stops_;
 }
 
 } // namespace catalogue
