@@ -3,11 +3,11 @@ set(SOURCE
 main.cpp
 domain.cpp
 geo.cpp
-# json.cpp
-# json_reader.cpp
-# map_renderer.cpp
-# request_handler.cpp
-# svg.cpp
+json.cpp
+json_reader.cpp
+map_renderer.cpp
+request_handler.cpp
+svg.cpp
 transport_catalogue.cpp
 )
 add_executable(main ${SOURCE})
