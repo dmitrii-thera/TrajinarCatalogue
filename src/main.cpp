@@ -11,10 +11,10 @@ int main() {
     catalogue::renderer::MapRenderer renderer;
     catalogue::RequestHandler request_handler(catalogue, renderer);
     {
-        catalogue::input::JsonReader reader;
+        catalogue::input::JsonReader reader(request_handler);
         reader.ParseCommands(cin);
         reader.ApplyCommands(catalogue, renderer);
-        request_handler.RenderMap().Render(cout);
+        // request_handler.RenderMap().Render(cout);
     }
     std::cerr << "done"s << std::endl;
 }

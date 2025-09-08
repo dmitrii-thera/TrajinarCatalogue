@@ -1,6 +1,9 @@
 #include "json_reader.h"
+#include <sstream>
 #include <stdexcept>
-// #include "map_renderer.h"
+#include "json.h"
+#include "request_handler.h"
+#include "transport_catalogue.h"
 
 /*
  * Здесь можно разместить код наполнения транспортного справочника данными из JSON,
@@ -58,6 +61,17 @@ renderer::Color ParseColor(json::Node const& node) {
     return renderer::Rgba(r, g, b, underlayer_color[3].AsDouble());
 }
 
+json::Node GetMap(RequestHandler const& request_handler,
+    StatDescriptor const& desc) {
+    using namespace std::string_literals;
+    json::Dict m{{"request_id"s, json::Node(desc.id)}};
+
+    std::ostringstream oss;
+    request_handler.RenderMap().Render(oss);
+    m["map"] = oss.str();
+    return m;
+}
+
 }  // namespace detail
 
 // TO-DO zerlegen
@@ -89,9 +103,6 @@ void JsonReader::ParseBaseRequests(json::Array const& base_requests) {
             result.emplace_back(node.AsString());
         }
         bus.stops.insert(bus.stops.begin(), result.begin(), result.end());
-        // if (!bus.is_roundtrip) {
-        //     bus.stops.insert(bus.stops.end(), std::next(result.rbegin()), result.rend());
-        // }
         bus_requests_.push_back(std::move(bus));
     }
 }
@@ -104,7 +115,9 @@ void JsonReader::ParseStatRequests(json::Array const& stat_requests) {
         try {
             stat.id = map.at("id"s).AsInt();
             stat.type = map.at("type"s).AsString();
-            stat.name = map.at("name"s).AsString();
+            if (!(stat.type == "Map")) {
+                stat.name = map.at("name"s).AsString();
+            }
             stat_requests_.push_back(std::move(stat));
         } catch (std::out_of_range const& e) {
             std::cerr << e.what() << std::endl;
@@ -183,8 +196,11 @@ void JsonReader::ApplyStatRequests(TransportCatalogue& catalogue) const {
             if (desc.type == "Bus"s) {
                 node.emplace_back(detail::GetBusStat(catalogue, desc));
             }
+            if (desc.type == "Map"s) {
+                node.emplace_back(detail::GetMap(request_handler_, desc));
+            }
         }
-        // json::Print(json::Document(node), std::cout);
+        json::Print(json::Document(node), std::cout);
     }
 }
 
@@ -216,11 +232,11 @@ void JsonReader::ApplyCommands(
         catalogue.AddBus(bus);
     }
 
-    /* apply stat requests */
-    ApplyStatRequests(catalogue);
-
     /* apply render settings */
     renderer.SetSettings(render_settings_);
+
+    /* apply stat requests */
+    ApplyStatRequests(catalogue);
 
 }
 

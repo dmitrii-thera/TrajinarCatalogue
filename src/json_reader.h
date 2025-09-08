@@ -1,6 +1,7 @@
 #pragma once
 #include "json.h"
 #include "map_renderer.h"
+#include "request_handler.h"
 #include "transport_catalogue.h"
 
 /*
@@ -22,16 +23,18 @@ namespace detail {
     };
     struct StatDescriptor {
         int id;
-        std::string type;
         std::string name;
+        std::string type;
     };
 }  // namespace detail
 
 class JsonReader {
 public:
+  explicit JsonReader(catalogue::RequestHandler const& request_handler)
+      : request_handler_(request_handler) {}
 
-    void ParseCommands(std::istream& input);
-    void ApplyCommands(TransportCatalogue&, renderer::MapRenderer&) const;
+  void ParseCommands(std::istream& input);
+  void ApplyCommands(TransportCatalogue&, renderer::MapRenderer&) const;
 
 private:
     std::vector<detail::BusDescriptor> bus_requests_;
@@ -43,6 +46,7 @@ private:
     void ParseStatRequests(json::Array const&);
     void ParseRenderSettings(json::Dict const&);
     void ApplyStatRequests(TransportCatalogue&) const;
+    catalogue::RequestHandler const& request_handler_;
 };
 
 } // namespace catalogue::input

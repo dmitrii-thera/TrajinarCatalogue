@@ -1,6 +1,7 @@
 #pragma once
-#include "svg.h"
+#include "domain.h"
 #include "geo.h"
+#include "svg.h"
 
 #include <algorithm>
 #include <utility>
@@ -52,6 +53,13 @@ struct Settings {
     std::vector<Color> color_palette;
 };
 
+using BusPtr = domain::Bus const*;
+using StopPtr = domain::Stop const*;
+using Buses = std::vector<BusPtr>;
+using Stops = std::vector<StopPtr>;
+
+class SphereProjector;
+
 class MapRenderer {
   public:
     MapRenderer() = default;
@@ -70,8 +78,15 @@ class MapRenderer {
         return settings_;
     }
 
+    svg::Document RenderMap(Buses const& routes,
+        Stops const& stops) const;
+
   private:
     Settings settings_;
+    void AddRoutes(svg::Document&, Buses const&, SphereProjector const&) const;
+    void AddRouteNames(svg::Document&, Buses const&, SphereProjector const&) const;
+    void AddStopShapes(svg::Document&, Stops const&, SphereProjector const&) const;
+    void AddStopNames(svg::Document&, Stops const&, SphereProjector const&) const;
 };
 
 bool IsZero(double value);

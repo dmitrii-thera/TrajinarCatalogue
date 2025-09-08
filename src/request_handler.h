@@ -25,8 +25,9 @@ namespace catalogue {
 
 class RequestHandler {
 public:
-    using BusStat = BusInfo;
-    using BusPtr = Bus const*;
+    using BusStat = domain::BusInfo;
+    using BusPtr = domain::Bus const*;
+    using StopPtr = domain::Stop const*;
 
     RequestHandler(const TransportCatalogue& db, const renderer::MapRenderer& renderer);
 
@@ -42,19 +43,6 @@ private:
     // RequestHandler использует агрегацию объектов "Транспортный Справочник" и "Визуализатор Карты"
     const TransportCatalogue& db_;
     const renderer::MapRenderer& renderer_;
-
-    void AddRoutes(svg::Document&, std::set<std::string_view> const&, renderer::SphereProjector const&) const;
-    void AddRouteNames(svg::Document&, std::set<std::string_view> const&, renderer::SphereProjector const&) const;
-    void AddStopShapes(svg::Document&, std::set<std::string_view> const&, renderer::SphereProjector const&) const;
-    void AddStopNames(svg::Document&, std::set<std::string_view> const&, renderer::SphereProjector const&) const;
 };
 
 }; // namespace catalogue
-
-/*
-request_handler получает данные о маршрутах у транспортного справочника и
-    передаёт их модулю map_renderer
-        .Это позволяет устранить зависимость map_renderer от transport_catalogue
-        .Изменения в transport_catalogue не будут влиять на map_renderer,
-    ведь он зависит только от модулей domain и geo.
-*/

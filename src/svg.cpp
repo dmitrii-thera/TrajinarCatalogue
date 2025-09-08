@@ -231,6 +231,7 @@ namespace svg {
     void Document::Render(std::ostream& out) const {
         out << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>"sv << std::endl;
         out << "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\">"sv << std::endl;
+        //out << "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" height=\"450\" weight=\"650\">"sv << std::endl;
         RenderContext ctx{out, 2, 2};
         for (const auto& obj : objects_) {
             obj->Render(ctx);
