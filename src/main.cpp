@@ -10,10 +10,10 @@ int main() {
     transport_catalogue::TransportCatalogue catalogue;
     transport_catalogue::renderer::MapRenderer renderer;
 
-    transport_catalogue::json_reader::JsonReader reader(catalogue, renderer);
+    transport_catalogue::RequestHandler handler(catalogue, renderer);
+    transport_catalogue::json_reader::JsonReader reader(handler, catalogue, renderer);
     reader.ReadInput(cin);
 
-    transport_catalogue::RequestHandler handler(catalogue, renderer);
-    handler.RenderMap().Render(cout);
+    // handler.RenderMap().Render(cout);
 
 }

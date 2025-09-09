@@ -1,5 +1,6 @@
 #include "json_reader.h"
 
+#include <sstream>
 #include <stdexcept>
 
 /*
@@ -116,6 +117,15 @@ json::Node JsonReader::ProcessBusRequest(const detail::StatDescriptor& desc) {
     return result;
 }
 
+json::Node JsonReader::ProcessMapRequest(const detail::StatDescriptor& desc) {
+    using namespace std::string_literals;
+    json::Dict result{{"request_id"s, json::Node(desc.id)}};
+    std::ostringstream oss;
+    handler_.RenderMap().Render(oss);
+    result["map"] = oss.str();
+    return result;
+}
+
 void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
     using namespace std::string_literals;
     json::Array result;
@@ -134,7 +144,9 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
             if (stat.type == "Bus"s) {
                 result.emplace_back(ProcessBusRequest(stat));
             }
-            // stat_requests_.push_back(std::move(stat));
+            if (stat.type == "Map"s) {
+                result.emplace_back(ProcessMapRequest(stat));
+            }
         } catch (std::out_of_range const& e) {
             std::cerr << e.what() << std::endl;
             std::cerr << "stat.id: "s << stat.id << std::endl;
@@ -144,9 +156,7 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
             continue;
         }
     }
-
-    // Игнорируем вывод request_stats. Вывод svg
-    // json::Print(json::Document(result), std::cerr);
+    json::Print(json::Document(result), std::cerr);
 }
 
 void JsonReader::ProcessRenderSettings(const json::Dict& render_settings) {
@@ -202,10 +212,10 @@ void JsonReader::ReadInput(std::istream& input) {
         ProcessRenderSettings(root.at("render_settings"s).AsMap());
     }
 
-    json::Array responses;
     if (root.count("stat_requests")) {
         ProcessStatRequests(root.at("stat_requests").AsArray());
     }
+
     // } catch (std::logic_error const&) {
     //    std::cerr << __func__ << " failed"s << std::endl;
     //    // throw;
