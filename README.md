@@ -22,3 +22,12 @@ svg.cpp .h
 build ОК
 методы закомментированы
 будем разкомментировать по мере их необходимости
+
+3.
+Даем catalaogue и renderer в reader не const ссылками;
+Запускаем ReadInput
+  которые обрабатывает base_requests, renders_settings, stat_requests если они есть
+  ProcessBaseRequests заполняет catalogue db_
+  ProcessRenderSettings заполняет настройки в render
+  ProcessStatRequests c выключенным Print, так как вывод будет svg
+build OK s10.t1.l14 test OK

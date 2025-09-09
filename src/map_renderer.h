@@ -63,15 +63,11 @@ class MapRenderer {
     explicit MapRenderer(Settings settings)
         : settings_(std::move(settings)) {}
 
-    // // TO-DO denken sollten
-    // void SetSettings(const Settings& settings) {
-    //     settings_ = settings;
-    // }
-    // void SetSettings(Settings&& settings) {
-    //     settings_ = std::move(settings);
-    // }
+    void SetSettings(Settings&& settings) {
+        settings_ = std::move(settings);
+    }
 
-    // Settings const& GetSettings() const {
+    // const Settings& GetSettings() const {
     //     return settings_;
     // }
 

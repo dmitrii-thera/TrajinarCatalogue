@@ -7,11 +7,9 @@
 #include "transport_catalogue.h"
 
 /*
- * Здесь можно было бы разместить код обработчика запросов к базе, содержащего логику, которую не
+ * Здесь размещен код обработчика запросов к базе, содержащего логику, которую не
  * хотелось бы помещать ни в transport_catalogue, ни в json reader.
  *
- * Если вы затрудняетесь выбрать, что можно было бы поместить в этот файл,
- * можете оставить его пустым.
  */
 namespace transport_catalogue {
 
@@ -19,27 +17,11 @@ RequestHandler::RequestHandler(
     const TransportCatalogue& db, const renderer::MapRenderer& renderer)
     : db_(db), renderer_(renderer) {};
 
-// TO-DO denken sollten
 // Возвращает информацию о маршруте (запрос Bus)
-// std::optional<RequestHandler::BusStat> RequestHandler::GetBusStat(
-//     const std::string_view& bus_name) const {
-//         auto bus_info = db_.GetBusInfo(bus_name);
-//         if (bus_info.stops == 0) {
-//             return std::nullopt;
-//         }
-//     return bus_info;
-// }
+// std::optional<RequestHandler::BusStat> RequestHandler::GetBusStat;
 
-// TO-DO denken sollten
 // const std::unordered_set<RequestHandler::BusPtr>*
-// RequestHandler::GetBusesByStop(const std::string_view& stop_name) const {
-//     auto routes = db_.GetStopInfo(stop_name);
-//     std::unordered_set<RequestHandler::BusPtr>* result = nullptr;
-//     for (auto const* route : routes) {
-//         result->insert(route);
-//     }
-//     return result;
-// }
+// RequestHandler::GetBusesByStop(const std::string_view& stop_name) const;
 
 // svg::Document RequestHandler::RenderMap() const {
 //     using namespace std::string_literals;

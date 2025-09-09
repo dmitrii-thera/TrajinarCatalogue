@@ -1,7 +1,6 @@
 #pragma once
 #include "json.h"
 #include "map_renderer.h"
-#include "request_handler.h"
 #include "transport_catalogue.h"
 
 /*
@@ -10,43 +9,42 @@
  */
 
 namespace transport_catalogue::json_reader {
-// namespace detail {
-//     struct StopDescriptor { 
-//         std::string name;
-//         geo::Coordinates coord;
-//         std::unordered_map<std::string, int> road_distances;
-//     };
-//     struct BusDescriptor {
-//         std::string name;
-//         std::vector<std::string> stops;
-//         bool is_roundtrip;
-//     };
-//     struct StatDescriptor {
-//         int id;
-//         std::string name;
-//         std::string type;
-//     };
-// }  // namespace detail
+
+namespace detail {
+    struct StopDescriptor {
+        std::string name;
+        geo::Coordinates coord;
+        std::unordered_map<std::string, int> road_distances;
+    };
+    struct BusDescriptor {
+        std::string name;
+        std::vector<std::string> stops;
+        bool is_roundtrip;
+    };
+    struct StatDescriptor {
+        int id;
+        std::string name;
+        std::string type;
+    };
+}  // namespace detail
 
 class JsonReader {
 public:
-//   explicit JsonReader(const transport_catalogue::RequestHandler& request_handler)
-//       : request_handler_(request_handler) {}
+    explicit JsonReader(TransportCatalogue &db, renderer::MapRenderer &renderer)
+      : db_(db), renderer_(renderer) {};
 
-//   void ParseCommands(std::istream& input);
-//   void ApplyCommands(TransportCatalogue&, renderer::MapRenderer&) const;
+    void ReadInput(std::istream &input);
 
 private:
-    // std::vector<detail::BusDescriptor> bus_requests_;
-    // std::vector<detail::StopDescriptor> stop_requests_;
-    // std::vector<detail::StatDescriptor> stat_requests_;
-    // catalogue::renderer::Settings render_settings_;
+    TransportCatalogue& db_;
+    renderer::MapRenderer& renderer_;
 
-    // void ParseBaseRequests(json::Array const&);
-    // void ParseStatRequests(json::Array const&);
-    // void ParseRenderSettings(json::Dict const&);
-    // void ApplyStatRequests(TransportCatalogue&) const;
-    // const RequestHandler& request_handler_;
+    void ProcessBaseRequests(const json::Array&);
+    void ProcessStatRequests(const json::Array&);
+    void ProcessRenderSettings(const json::Dict &);
+    json::Node ProcessStopRequest(const detail::StatDescriptor& desc);
+    json::Node ProcessBusRequest(const detail::StatDescriptor& desc);
+
 };
 
 } // namespace transport_catalogue::json_reader

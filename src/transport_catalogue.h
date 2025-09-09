@@ -18,14 +18,13 @@ using BusPtr = const Bus*;
 
 class TransportCatalogue {
   public:
-    // void AddStop(const Stop& stop);
-    // StopPtr FindStop(std::string_view name) const;
-    // void AddBus(const Bus& bus);
-    // BusPtr FindBus(std::string_view name) const;
-    // BusInfo GetBusInfo(std::string_view name) const;
-    // std::set<BusPtr, BusComparator> GetStopInfo(std::string_view name) const;
-    // const std::set<BusPtr, BusComparator>* GetBuses(std::string_view name) const;
-    // void SetDistance(StopPtr, StopPtr, int distance);
+    void AddStop(const Stop& stop);
+    StopPtr FindStop(std::string_view name) const;
+    void AddBus(const Bus& bus);
+    BusPtr FindBus(std::string_view name) const;
+    BusInfo GetBusInfo(std::string_view name) const;
+    const std::set<BusPtr, BusComparator>* GetBusesByStop(std::string_view name) const;
+    void SetDistance(StopPtr, StopPtr, int distance);
     // int GetDistance(StopPtr, StopPtr) const;
     // std::deque<Bus> const& GetRoutes() const;
     // std::deque<Stop> const& GetStop() const;
@@ -33,9 +32,9 @@ class TransportCatalogue {
   private:
     std::deque<Stop> stops_;
     std::unordered_map<std::string_view, StopPtr> stopname_to_stop_;
-    std::deque<Bus> buses_; // routes_;
+    std::deque<Bus> buses_;
     std::unordered_map<std::string_view, BusPtr> busname_to_route_;
-    std::unordered_map<std::string_view, std::set<BusPtr, BusComparator>> stop_to_buses_; // stop_to_routes_;
+    std::unordered_map<std::string_view, std::set<BusPtr, BusComparator>> stop_to_buses_;
     std::unordered_map<std::pair<StopPtr, StopPtr>, int, StopPairHasher> stops_to_distance_;
 };
 
