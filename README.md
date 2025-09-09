@@ -31,3 +31,6 @@ build ОК
   ProcessRenderSettings заполняет настройки в render
   ProcessStatRequests c выключенным Print, так как вывод будет svg
 build OK s10.t1.l14 test OK
+
+4.
+Добавляем вывод svg

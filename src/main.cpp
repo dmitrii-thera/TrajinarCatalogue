@@ -14,6 +14,6 @@ int main() {
     reader.ReadInput(cin);
 
     transport_catalogue::RequestHandler handler(catalogue, renderer);
-    // handler.RenderMap().Render();
+    handler.RenderMap().Render(cout);
 
 }

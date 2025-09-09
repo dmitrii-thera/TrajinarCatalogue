@@ -1,8 +1,9 @@
 #include "transport_catalogue.h"
 #include "geo.h"
 
-#include <unordered_set>
+#include <stdexcept>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace transport_catalogue {
 
@@ -90,12 +91,20 @@ void TransportCatalogue::SetDistance(StopPtr lhs, StopPtr rhs, const int distanc
 }
 
 // int TransportCatalogue::GetDistance(StopPtr lhs, StopPtr rhs) const {
-//     return (stops_to_distance_.find(std::pair(lhs, rhs)))->second;
+//     using namespace std::string_literals;
+//     auto it = stops_to_distance_.find(std::pair(lhs, rhs));
+//     if (it == stops_to_distance_.end()) {
+//         it = stops_to_distance_.find(std::pair(rhs, lhs));
+//     }
+//     if (it == stops_to_distance_.end()) {
+//         throw std::out_of_range(__func__ + " "s + lhs->name + " "s + rhs->name);
+//     }
+//     return it->second;
 // }
 
-// std::deque<Bus> const& TransportCatalogue::GetRoutes() const {
-//     return routes_;
-// }
+const std::deque<Bus>& TransportCatalogue::GetBuses() const {
+    return buses_;
+}
 // std::deque<Stop> const& TransportCatalogue::GetStop() const {
 //     return stops_;
 // }

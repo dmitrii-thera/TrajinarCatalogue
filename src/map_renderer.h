@@ -67,19 +67,14 @@ class MapRenderer {
         settings_ = std::move(settings);
     }
 
-    // const Settings& GetSettings() const {
-    //     return settings_;
-    // }
-
-    // svg::Document RenderMap(const Buses& routes,
-    //     const Stops& stops) const;
+    svg::Document RenderMap(const Buses &routes, const Stops &stops) const;
 
   private:
     Settings settings_;
-    // void AddRoutes(svg::Document&, const Buses&, const SphereProjector&) const;
-    // void AddRouteNames(svg::Document&, const Buses&, const SphereProjector&) const;
-    // void AddStopShapes(svg::Document&, const Stops&, const SphereProjector&) const;
-    // void AddStopNames(svg::Document&, const Stops&, const SphereProjector&) const;
+    void AddRoutes(svg::Document&, const Buses&, const SphereProjector&) const;
+    void AddRouteNames(svg::Document&, const Buses&, const SphereProjector&) const;
+    void AddStopShapes(svg::Document&, const Stops&, const SphereProjector&) const;
+    void AddStopNames(svg::Document&, const Stops&, const SphereProjector&) const;
 };
 
 bool IsZero(double value);

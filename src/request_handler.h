@@ -1,10 +1,10 @@
 #pragma once
-#include "json.h"
+// #include "json.h"
 #include "map_renderer.h"
 #include "transport_catalogue.h"
 
-#include <string_view>
-#include <unordered_set>
+// #include <string_view>
+// #include <unordered_set>
 
 /*
  * Здесь размещен код обработчика запросов к базе, содержащего логику, которую не
@@ -31,8 +31,7 @@ public:
     // Возвращает маршруты, проходящие через
     // const std::unordered_set<BusPtr>* GetBusesByStop(const std::string_view& stop_name) const;
 
-
-    // svg::Document RenderMap() const;
+    svg::Document RenderMap() const;
 
 private:
     // RequestHandler использует агрегацию объектов "Транспортный Справочник" и "Визуализатор Карты"
