@@ -92,13 +92,13 @@ json::Node JsonReader::ProcessStopRequest(const detail::StatDescriptor& desc) {
         return result;
     }
     const auto* buses_by_stop = db_.GetBusesByStop(desc.name);
+    json::Array buses;
     if (buses_by_stop) {
-        json::Array buses;
         for (const auto* p : *buses_by_stop) {
             buses.emplace_back(json::Node(p->name));
         }
-        result["buses"] = std::move(buses);
     }
+    result["buses"] = std::move(buses);
     return result;
 }
 
@@ -156,7 +156,7 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
             continue;
         }
     }
-    json::Print(json::Document(result), std::cerr);
+    json::Print(json::Document(result), std::cout);
 }
 
 void JsonReader::ProcessRenderSettings(const json::Dict& render_settings) {
