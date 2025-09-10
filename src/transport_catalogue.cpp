@@ -63,17 +63,18 @@ BusInfo TransportCatalogue::GetBusInfo(std::string_view name) const {
         auto from = (*it)->coord;
         auto to = (*next(it))->coord;
         geo_length += geo::ComputeDistance(from, to);
-        auto pair = std::pair(*it, *std::next(it));
-        auto pair_it = stops_to_distance_.find(pair);
-        if (pair_it != stops_to_distance_.end()) {
-            route_length += stops_to_distance_.at(pair);
-        } else {
-            pair = std::pair(*next(it), *it);
-            pair_it = stops_to_distance_.find(pair);
-            if (pair_it != stops_to_distance_.end()) {
-                route_length += stops_to_distance_.at(pair);
-            }
-        }
+        route_length += GetDistance(*it, *std::next(it));
+        // auto pair = std::pair(*it, *std::next(it));
+        // auto pair_it = stops_to_distance_.find(pair);
+        // if (pair_it != stops_to_distance_.end()) {
+        //     route_length += stops_to_distance_.at(pair);
+        // } else {
+        //     pair = std::pair(*next(it), *it);
+        //     pair_it = stops_to_distance_.find(pair);
+        //     if (pair_it != stops_to_distance_.end()) {
+        //         route_length += stops_to_distance_.at(pair);
+        //     }
+        // }
     }
     double curvature = route_length / geo_length;
     return BusInfo{stops, stops_unique, route_length, curvature};
@@ -90,23 +91,20 @@ void TransportCatalogue::SetDistance(StopPtr lhs, StopPtr rhs, const int distanc
     stops_to_distance_[{lhs, rhs}] = distance;
 }
 
-// int TransportCatalogue::GetDistance(StopPtr lhs, StopPtr rhs) const {
-//     using namespace std::string_literals;
-//     auto it = stops_to_distance_.find(std::pair(lhs, rhs));
-//     if (it == stops_to_distance_.end()) {
-//         it = stops_to_distance_.find(std::pair(rhs, lhs));
-//     }
-//     if (it == stops_to_distance_.end()) {
-//         throw std::out_of_range(__func__ + " "s + lhs->name + " "s + rhs->name);
-//     }
-//     return it->second;
-// }
+int TransportCatalogue::GetDistance(StopPtr lhs, StopPtr rhs) const {
+    using namespace std::string_literals;
+    auto it = stops_to_distance_.find(std::pair(lhs, rhs));
+    if (it == stops_to_distance_.end()) {
+        it = stops_to_distance_.find(std::pair(rhs, lhs));
+    }
+    if (it == stops_to_distance_.end()) {
+        throw std::out_of_range(__func__ + " "s + lhs->name + " "s + rhs->name);
+    }
+    return it->second;
+}
 
 const std::deque<Bus>& TransportCatalogue::GetBuses() const {
     return buses_;
 }
-// std::deque<Stop> const& TransportCatalogue::GetStop() const {
-//     return stops_;
-// }
 
 } // namespace transport_catalogue

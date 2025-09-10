@@ -1,4 +1,5 @@
 #include "json_reader.h"
+#include "json_builder.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -86,44 +87,50 @@ void JsonReader::ProcessBaseRequests(const json::Array& base_requests) {
 
 json::Node JsonReader::ProcessStopRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
-    json::Dict result{{"request_id"s, json::Node(desc.id)}};
+    auto ctx = json::Builder{}.StartDict().Key("request_id"s).Value(desc.id);
     if (!db_.FindStop(desc.name)) {
-        result["error_message"s] = "not found"s;
-        return result;
-    }
+        return ctx.Key("error_message"s).Value("not found"s).EndDict().Build(); }
+
     const auto* buses_by_stop = db_.GetBusesByStop(desc.name);
     json::Array buses;
-    if (buses_by_stop) {
-        for (const auto* p : *buses_by_stop) {
-            buses.emplace_back(json::Node(p->name));
-        }
+    for (BusPtr p : *buses_by_stop) {
+        buses.emplace_back(json::Node(p->name));
     }
-    result["buses"] = std::move(buses);
-    return result;
+    return ctx .Key("buses"s).Value(std::move(buses)).EndDict().Build();
 }
 
 json::Node JsonReader::ProcessBusRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
+    auto ctx = json::Builder{}.StartDict().Key("request_id"s).Value(desc.id);
     auto bus_info = db_.GetBusInfo(desc.name);
-    json::Dict result{{"request_id"s, json::Node(desc.id)}};
     if (!bus_info.stops) {
-        result["error_message"s] = "not found"s;
-        return result;
+        return ctx.Key("error_message"s).Value("not found"s).EndDict().Build();
     }
-    result["stop_count"s] = json::Node(static_cast<int>(bus_info.stops));
-    result["unique_stop_count"s] = json::Node(static_cast<int>(bus_info.stops_unique));
-    result["route_length"s] = json::Node(static_cast<int>(bus_info.route_length));
-    result["curvature"s] = json::Node(bus_info.curvature);
-    return result;
+    return ctx
+        .Key("stop_count"s)
+        .Value(static_cast<int>(bus_info.stops))
+        .Key("unique_stop_count"s)
+        .Value(static_cast<int>(bus_info.stops_unique))
+        .Key("route_length"s)
+        .Value(static_cast<int>(bus_info.route_length))
+        .Key("curvature"s)
+        .Value(bus_info.curvature)
+        .EndDict()
+        .Build();
 }
 
 json::Node JsonReader::ProcessMapRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
-    json::Dict result{{"request_id"s, json::Node(desc.id)}};
     std::ostringstream oss;
     handler_.RenderMap().Render(oss);
-    result["map"] = oss.str();
-    return result;
+    return json::Builder{}
+        .StartDict()
+        .Key("request_id"s)
+        .Value(desc.id)
+        .Key("map"s)
+        .Value(oss.str())
+        .EndDict()
+        .Build();
 }
 
 void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {

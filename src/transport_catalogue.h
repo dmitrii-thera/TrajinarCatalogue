@@ -25,9 +25,8 @@ class TransportCatalogue {
     BusInfo GetBusInfo(std::string_view name) const;
     const std::set<BusPtr, BusComparator>* GetBusesByStop(std::string_view name) const;
     void SetDistance(StopPtr, StopPtr, int distance);
-    // int GetDistance(StopPtr, StopPtr) const;
+    int GetDistance(StopPtr, StopPtr) const;
     std::deque<Bus> const& GetBuses() const;
-    // std::deque<Stop> const& GetStop() const;
 
   private:
     std::deque<Stop> stops_;

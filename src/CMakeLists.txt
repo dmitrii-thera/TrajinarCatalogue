@@ -5,6 +5,7 @@ domain.cpp
 geo.cpp
 json.cpp
 json_reader.cpp
+json_builder.cpp
 map_renderer.cpp
 request_handler.cpp
 svg.cpp
