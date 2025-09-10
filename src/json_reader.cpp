@@ -87,26 +87,49 @@ void JsonReader::ProcessBaseRequests(const json::Array& base_requests) {
 
 json::Node JsonReader::ProcessStopRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
-    auto ctx = json::Builder{}.StartDict().Key("request_id"s).Value(desc.id);
     if (!db_.FindStop(desc.name)) {
-        return ctx.Key("error_message"s).Value("not found"s).EndDict().Build(); }
-
-    const auto* buses_by_stop = db_.GetBusesByStop(desc.name);
-    json::Array buses;
-    for (BusPtr p : *buses_by_stop) {
-        buses.emplace_back(json::Node(p->name));
+        return json::Builder{}
+            .StartDict()
+            .Key("request_id"s)
+            .Value(desc.id)
+            .Key("error_message"s)
+            .Value("not found"s)
+            .EndDict() .Build();
     }
-    return ctx .Key("buses"s).Value(std::move(buses)).EndDict().Build();
+    auto buses_by_stop = db_.GetBusesByStop(desc.name); 
+    json::Array buses;
+    if (buses_by_stop) {
+        for (BusPtr p : *buses_by_stop) {
+            buses.emplace_back(json::Node(p->name));
+        }
+    }
+    return json::Builder{}
+        .StartDict()
+        .Key("request_id"s)
+        .Value(desc.id)
+        .Key("buses"s)
+        .Value(std::move(buses))
+        .EndDict()
+        .Build();
 }
 
 json::Node JsonReader::ProcessBusRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
-    auto ctx = json::Builder{}.StartDict().Key("request_id"s).Value(desc.id);
     auto bus_info = db_.GetBusInfo(desc.name);
     if (!bus_info.stops) {
-        return ctx.Key("error_message"s).Value("not found"s).EndDict().Build();
+        return json::Builder{}
+            .StartDict()
+            .Key("request_id"s)
+            .Value(desc.id)
+            .Key("error_message"s)
+            .Value("not found"s)
+            .EndDict()
+            .Build();
     }
-    return ctx
+    return json::Builder{}
+        .StartDict()
+        .Key("request_id"s)
+        .Value(desc.id)
         .Key("stop_count"s)
         .Value(static_cast<int>(bus_info.stops))
         .Key("unique_stop_count"s)
