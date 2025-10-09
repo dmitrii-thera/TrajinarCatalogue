@@ -10,5 +10,6 @@ map_renderer.cpp
 request_handler.cpp
 svg.cpp
 transport_catalogue.cpp
+transport_router.cpp
 )
 add_executable(main ${SOURCE})
