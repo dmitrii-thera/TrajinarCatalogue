@@ -107,4 +107,8 @@ const std::deque<Bus>& TransportCatalogue::GetBuses() const {
     return buses_;
 }
 
+const std::deque<Stop>& TransportCatalogue::GetStops() const {
+    return stops_;
+}
+
 } // namespace transport_catalogue

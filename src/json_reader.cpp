@@ -1,5 +1,6 @@
 #include "json_reader.h"
 #include "json_builder.h"
+#include "transport_router.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -165,7 +166,7 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
         try {
             stat.id = map.at("id"s).AsInt();
             stat.type = map.at("type"s).AsString();
-            if (!(stat.type == "Map")) {
+            if (!(stat.type == "Map" || stat.type == "Route"s)) {
                 stat.name = map.at("name"s).AsString();
             }
             if (stat.type == "Stop"s) {
@@ -177,6 +178,11 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
             if (stat.type == "Map"s) {
                 result.emplace_back(ProcessMapRequest(stat));
             }
+            if (stat.type == "Route"s) {
+                stat.from = map.at("from"s).AsString();
+                stat.to = map.at("to"s).AsString();
+                result.emplace_back(ProcessRouteRequest(stat));
+            }
         } catch (std::out_of_range const& e) {
             std::cerr << e.what() << std::endl;
             std::cerr << "stat.id: "s << stat.id << std::endl;
@@ -187,6 +193,53 @@ void JsonReader::ProcessStatRequests(const json::Array& stat_requests) {
         }
     }
     json::Print(json::Document(result), std::cout);
+}
+
+struct VisitEdgeInfo {
+    explicit VisitEdgeInfo(json::Array& items) : items(items) {};
+    json::Array& items;
+
+    void operator()(router::WaitEdgeInfo const& info) const {
+        // Wait — wait for the required number of minutes (in our case, always bus_wait_time) at the specified stop
+        using namespace std::string_literals;
+        items.emplace_back( json::Node(json::Builder{} .StartDict()
+            .Key("stop_name"s).Value(std::string(info.stop_name))
+            .Key("time"s).Value(info.time)
+            .Key("type"s).Value("Wait"s)
+            .EndDict() .Build()));
+    }
+    void operator()(router::BusEdgeInfo const& info) const {
+        using namespace std::string_literals;
+        // Bus — drive span_count of stops (crossings between stops) on a bus bus, spending the specified number of minutes
+        items.emplace_back( json::Node(json::Builder{} .StartDict()
+            .Key("bus"s).Value(std::string(info.bus_name))
+            .Key("span_count"s).Value(static_cast<int>(info.span_count))
+            .Key("time"s).Value(info.time)
+            .Key("type"s).Value("Bus"s)
+            .EndDict() .Build()));
+    }
+};
+
+json::Node JsonReader::ProcessRouteRequest(const detail::StatDescriptor& desc) {
+    using namespace std::string_literals;
+    auto route = handler_.BuildRoute(desc.from, desc.to);
+    if (!route) {
+        return json::Builder{} .StartDict()
+            .Key("request_id"s) .Value(desc.id)
+            .Key("error_message"s) .Value("not found"s)
+            .EndDict() .Build();
+    }
+    json::Array items;
+    items.reserve(route->edges.size());
+    VisitEdgeInfo visitor(items);
+    for (auto const * const edge : route->edges) {
+        std::visit(visitor, *edge);
+    }
+    return json::Builder{} .StartDict()
+        .Key("request_id"s).Value(desc.id)
+        .Key("total_time"s).Value(route->total_time)
+        .Key("items"s).Value(std::move(items))
+        .EndDict() .Build();
 }
 
 void JsonReader::ProcessRenderSettings(const json::Dict& render_settings) {
@@ -228,6 +281,20 @@ void JsonReader::ProcessRenderSettings(const json::Dict& render_settings) {
     }
 }
 
+void JsonReader::ProcessRouterSettings(const json::Dict& router_settings) {
+    using namespace std::string_literals;
+    try {
+        router::Settings settings;
+        settings.bus_wait_time = router_settings.at("bus_wait_time"s).AsInt();
+        settings.bus_velocity = router_settings.at("bus_velocity"s).AsDouble();
+        router_.SetSettings(std::move(settings));
+        router_.BuildRouter(db_);
+    } catch (std::out_of_range const& e) {
+        std::cerr << e.what() << std::endl;
+        // throw std::logic_error(__func__ + " failed"s);
+    }
+}
+
 void JsonReader::ReadInput(std::istream& input) {
     using namespace std::string_literals;
     json::Document doc = json::Load(input);
@@ -240,6 +307,10 @@ void JsonReader::ReadInput(std::istream& input) {
 
     if (root.count("render_settings"s)) {
         ProcessRenderSettings(root.at("render_settings"s).AsMap());
+    }
+
+    if (root.count("routing_settings"s)) {
+        ProcessRouterSettings(root.at("routing_settings"s).AsMap());
     }
 
     if (root.count("stat_requests")) {

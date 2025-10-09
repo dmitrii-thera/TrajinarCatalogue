@@ -1,10 +1,7 @@
 #include "request_handler.h"
-#include <string_view>
-#include "domain.h"
-#include "geo.h"
 #include "map_renderer.h"
-#include "svg.h"
-#include "transport_catalogue.h"
+
+#include <string_view>
 
 /*
  * Здесь размещен код обработчика запросов к базе, содержащего логику, которую не
@@ -14,8 +11,8 @@
 namespace transport_catalogue {
 
 RequestHandler::RequestHandler(
-    const TransportCatalogue& db, const renderer::MapRenderer& renderer)
-    : db_(db), renderer_(renderer) {};
+    const TransportCatalogue& db, const renderer::MapRenderer& renderer, const TransportRouter& router)
+    : db_(db), renderer_(renderer), router_(router) {};
 
 // Возвращает информацию о маршруте (запрос Bus)
 // std::optional<RequestHandler::BusStat> RequestHandler::GetBusStat;
@@ -53,5 +50,9 @@ svg::Document RequestHandler::RenderMap() const {
     return doc;
 };
 
+std::optional<typename router::RouteInfo>
+RequestHandler::BuildRoute(std::string_view from, std::string_view to) const {
+        return router_.BuildRoute(from, to);
+}
 
 } // namespace transport_catalogue

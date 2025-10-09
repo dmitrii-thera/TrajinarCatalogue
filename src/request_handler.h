@@ -2,6 +2,7 @@
 // #include "json.h"
 #include "map_renderer.h"
 #include "transport_catalogue.h"
+#include "transport_router.h"
 
 // #include <string_view>
 // #include <unordered_set>
@@ -23,7 +24,7 @@ public:
     using BusPtr = const Bus*;
     using StopPtr = const Stop*;
 
-    RequestHandler(const TransportCatalogue& db, const renderer::MapRenderer& renderer);
+    RequestHandler(const TransportCatalogue& db, const renderer::MapRenderer& renderer, const TransportRouter& router);
 
     // Возвращает информацию о маршруте (запрос Bus)
     // std::optional<BusStat> GetBusStat(const std::string_view& bus_name) const;
@@ -33,10 +34,14 @@ public:
 
     svg::Document RenderMap() const;
 
+    std::optional<typename router::RouteInfo>
+    BuildRoute(std::string_view from, std::string_view to) const;
+
 private:
     // RequestHandler использует агрегацию объектов "Транспортный Справочник" и "Визуализатор Карты"
     const TransportCatalogue& db_;
     const renderer::MapRenderer& renderer_;
+    const TransportRouter& router_;
 
 };
 

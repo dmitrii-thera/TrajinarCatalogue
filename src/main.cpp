@@ -1,17 +1,20 @@
 #include "json_reader.h"
 #include "request_handler.h"
+#include "transport_router.h"
 
 #include <iostream>
 
 using namespace std;
 
 int main() {
+    using namespace transport_catalogue;
 
-    transport_catalogue::TransportCatalogue catalogue;
-    transport_catalogue::renderer::MapRenderer renderer;
+    TransportCatalogue catalogue;
+    renderer::MapRenderer renderer;
+    TransportRouter router;
 
-    transport_catalogue::RequestHandler handler(catalogue, renderer);
-    transport_catalogue::json_reader::JsonReader reader(handler, catalogue, renderer);
+    RequestHandler handler(catalogue, renderer, router);
+    json_reader::JsonReader reader(handler, catalogue, renderer, router);
     reader.ReadInput(cin);
 
     // handler.RenderMap().Render(cout);
