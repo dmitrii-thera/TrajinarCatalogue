@@ -37,17 +37,20 @@ struct RouteInfo {
 class TransportRouter {
   public:
     TransportRouter() = default;
-
-    void SetSettings(router::Settings settings) {
-        settings_ = std::move(settings);
+    TransportRouter(router::Settings settings,
+        const TransportCatalogue &catalogue)
+        : settings_(std::move(settings)) {
+      BuildRouter(catalogue);
     }
-
-    void BuildRouter(const TransportCatalogue& catalogue);
 
     std::optional<router::RouteInfo> BuildRoute(
         std::string_view from, std::string_view to) const;
 
   private:
+    void SetSettings(router::Settings settings) {
+        settings_ = std::move(settings);
+    }
+    void BuildRouter(const TransportCatalogue& catalogue);
     router::Settings settings_{};
     graph::DirectedWeightedGraph<double> graph_;
     std::unique_ptr<graph::Router<double>> router_;

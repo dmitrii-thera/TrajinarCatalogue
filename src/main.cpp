@@ -1,6 +1,4 @@
 #include "json_reader.h"
-#include "request_handler.h"
-#include "transport_router.h"
 
 #include <iostream>
 
@@ -11,10 +9,8 @@ int main() {
 
     TransportCatalogue catalogue;
     renderer::MapRenderer renderer;
-    TransportRouter router;
 
-    RequestHandler handler(catalogue, renderer, router);
-    json_reader::JsonReader reader(handler, catalogue, renderer, router);
+    json_reader::JsonReader reader(catalogue, renderer);
     reader.ReadInput(cin);
 
     // handler.RenderMap().Render(cout);

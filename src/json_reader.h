@@ -2,6 +2,7 @@
 #include "json.h"
 #include "request_handler.h"
 #include "transport_router.h"
+#include <memory>
 
 /*
  * Здесь размещен код наполнения транспортного справочника данными из JSON,
@@ -32,16 +33,16 @@ namespace detail {
 
 class JsonReader {
 public:
-    explicit JsonReader(const RequestHandler& handler, TransportCatalogue &db, renderer::MapRenderer &renderer, TransportRouter& router)
-      : handler_(handler), db_(db), renderer_(renderer), router_(router) {};
+  explicit JsonReader(TransportCatalogue &db, renderer::MapRenderer &renderer)
+      : db_(db), renderer_(renderer) {};
 
-    void ReadInput(std::istream &input);
+  void ReadInput(std::istream &input);
 
 private:
-    const transport_catalogue::RequestHandler& handler_;
+    std::unique_ptr<RequestHandler> handler_ = nullptr;
     TransportCatalogue& db_;
     renderer::MapRenderer& renderer_;
-    TransportRouter& router_;
+    std::unique_ptr<TransportRouter> router_ = nullptr;
 
     void ProcessBaseRequests(const json::Array&);
     void ProcessStatRequests(const json::Array&);

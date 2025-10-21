@@ -146,7 +146,7 @@ json::Node JsonReader::ProcessBusRequest(const detail::StatDescriptor& desc) {
 json::Node JsonReader::ProcessMapRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
     std::ostringstream oss;
-    handler_.RenderMap().Render(oss);
+    handler_->RenderMap().Render(oss);
     return json::Builder{}
         .StartDict()
         .Key("request_id"s)
@@ -222,7 +222,7 @@ struct VisitEdgeInfo {
 
 json::Node JsonReader::ProcessRouteRequest(const detail::StatDescriptor& desc) {
     using namespace std::string_literals;
-    auto route = handler_.BuildRoute(desc.from, desc.to);
+    auto route = handler_->BuildRoute(desc.from, desc.to);
     if (!route) {
         return json::Builder{} .StartDict()
             .Key("request_id"s) .Value(desc.id)
@@ -287,8 +287,7 @@ void JsonReader::ProcessRouterSettings(const json::Dict& router_settings) {
         router::Settings settings;
         settings.bus_wait_time = router_settings.at("bus_wait_time"s).AsInt();
         settings.bus_velocity = router_settings.at("bus_velocity"s).AsDouble();
-        router_.SetSettings(std::move(settings));
-        router_.BuildRouter(db_);
+        router_ = std::make_unique<TransportRouter>(settings, db_);
     } catch (std::out_of_range const& e) {
         std::cerr << e.what() << std::endl;
         // throw std::logic_error(__func__ + " failed"s);
@@ -312,6 +311,8 @@ void JsonReader::ReadInput(std::istream& input) {
     if (root.count("routing_settings"s)) {
         ProcessRouterSettings(root.at("routing_settings"s).AsMap());
     }
+
+    handler_ = std::make_unique<RequestHandler>(db_, renderer_, *router_);
 
     if (root.count("stat_requests")) {
         ProcessStatRequests(root.at("stat_requests").AsArray());
